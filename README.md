@@ -13,10 +13,7 @@ Vassago gives an agent a Linux desktop of its own. Run a native app in the backg
 | Build | What you can do |
 | --- | --- |
 | **Vassago from `main`** (`0.5.0-dev`) | Start a desktop, launch apps, wait for controls, manage windows and review the session through [12 MCP tools](docs/USAGE.md#mcp-tools). Use the CLI or viewer independently. |
-| [OpticDeck v0.3.0](https://github.com/calinrus-dev/vassago/releases/tag/v0.3.0) | The Linux amd64 archive contains the previous CLI. Start the session separately. Its [five MCP tools](https://github.com/calinrus-dev/vassago/blob/v0.3.0/cmd/semadesk/mcp.go) are `status`, `observe`, `act`, `update_progress` and `capture`. |
 | [Windows companion](docs/WINDOWS.md) | Inspect or invoke native controls in one visible Windows process. This experimental PowerShell tool runs independently of the Linux desktop. |
-
-Vassago was previously called OpticDeck and SemaDesk. The Linux build keeps `opticdeck` and `semadesk` as aliases. See [upgrading an existing setup](docs/USAGE.md#upgrade-an-existing-setup) if an agent still lists five tools.
 
 ## First session
 
@@ -54,7 +51,7 @@ Look for `checked` in the control's `states` and a successful `click` in the rep
 
 ## Connect an agent
 
-`make install` installs the binary in `~/.local/bin` by default, plus the aliases, agent skill, icon and desktop launcher. Put that directory on your `PATH`. Preview the changes for a single client before writing its configuration.
+`make install` installs the binary in `~/.local/bin` by default, plus the agent skill, icon and desktop launcher. Put that directory on your `PATH`. Preview the changes for a single client before writing its configuration.
 
 ```sh
 make install
@@ -95,7 +92,7 @@ Only the window scan includes X11 calls. To measure a running desktop, the [tool
 | Qt 6 | 2,101 B | 398 B | 6.13 ms | 6.88 ms |
 | Electron 43 | 5,391 B | 377 B | 7.88 ms | 7.75 ms |
 
-The compact response was smaller in all three apps. The compact command had a lower median time in GTK and Electron and a higher one in Qt. These figures include CLI startup and local HTTP access to the latest tree. See the [method](docs/BENCHMARKS.md#method) for p95 times, screenshots and a separate historical Electron run.
+The compact response was smaller in all three apps. The compact command had a lower median time in GTK and Electron and a higher one in Qt. These figures include CLI startup and local HTTP access to the latest tree. See the [method](docs/BENCHMARKS.md#method) for p95 times and screenshots.
 
 ## Development
 

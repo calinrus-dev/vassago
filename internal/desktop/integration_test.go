@@ -11,9 +11,9 @@ import (
 
 // The display must belong to a disposable test session, never the user's host.
 func TestVirtualDisplayIntegration(t *testing.T) {
-	display := os.Getenv("SEMADESK_TEST_DISPLAY")
+	display := os.Getenv("VASSAGO_TEST_DISPLAY")
 	if display == "" {
-		t.Skip("set SEMADESK_TEST_DISPLAY to a disposable virtual X11 server")
+		t.Skip("set VASSAGO_TEST_DISPLAY to a disposable virtual X11 server")
 	}
 	a, err := Open(display)
 	if err != nil {
@@ -112,7 +112,7 @@ func TestVirtualDisplayIntegration(t *testing.T) {
 	if attrs.YourEventMask&wantEvents != wantEvents {
 		t.Fatalf("window subscriptions: got %#x, want %#x", attrs.YourEventMask, wantEvents)
 	}
-	text := "SemaDesk ñ 界 🔑\n" + strings.Repeat("chunk", 14000)
+	text := "Vassago ñ 界 🔑\n" + strings.Repeat("chunk", 14000)
 	if err := a.SetClipboard(text); err != nil {
 		t.Fatal(err)
 	}
@@ -157,9 +157,9 @@ func TestVirtualDisplayIntegration(t *testing.T) {
 // Use a disposable display like TestVirtualDisplayIntegration. Measure
 // repeated X11 discovery of eight mapped popups, including IPC.
 func BenchmarkWindowScan(b *testing.B) {
-	display := os.Getenv("SEMADESK_TEST_DISPLAY")
+	display := os.Getenv("VASSAGO_TEST_DISPLAY")
 	if display == "" {
-		b.Skip("set SEMADESK_TEST_DISPLAY to a disposable virtual X11 server")
+		b.Skip("set VASSAGO_TEST_DISPLAY to a disposable virtual X11 server")
 	}
 	d, err := Open(display)
 	if err != nil {

@@ -61,7 +61,7 @@ func TestHostViewerExposesOnlyAuthenticatedReadOnlyRoutes(t *testing.T) {
 		t.Fatalf("host page response: %d %q", index.Code, index.Body.String())
 	}
 	cookies := index.Result().Cookies()
-	if len(cookies) != 1 || cookies[0].Name != "opticdeck_host_session" || !cookies[0].HttpOnly || cookies[0].SameSite != http.SameSiteStrictMode {
+	if len(cookies) != 1 || cookies[0].Name != "vassago_host_session" || !cookies[0].HttpOnly || cookies[0].SameSite != http.SameSiteStrictMode {
 		t.Fatal("host viewer is missing its separate HTTP-only session cookie")
 	}
 	for _, path := range []string{"/api/launch", "/api/tree", "/api/clipboard", "/api/stop", "/api/act", "/ws"} {
@@ -74,7 +74,7 @@ func TestHostViewerExposesOnlyAuthenticatedReadOnlyRoutes(t *testing.T) {
 }
 
 func TestHostRFBAllowsOnlyAuthorizedKeyboardAndPointer(t *testing.T) {
-	dir, err := os.MkdirTemp("", "opticdeck-host-test-")
+	dir, err := os.MkdirTemp("", "vassago-host-test-")
 	if err != nil {
 		t.Fatal(err)
 	}

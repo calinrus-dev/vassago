@@ -56,11 +56,11 @@ func defaultDir() string {
 	if d := os.Getenv("XDG_RUNTIME_DIR"); d != "" {
 		if s, err := os.Lstat(d); err == nil && s.IsDir() && s.Mode().Perm()&0077 == 0 {
 			if st, ok := s.Sys().(*syscall.Stat_t); ok && int(st.Uid) == os.Getuid() {
-				return filepath.Join(d, "semadesk")
+				return filepath.Join(d, "vassago")
 			}
 		}
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("semadesk-%d", os.Getuid()))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("vassago-%d", os.Getuid()))
 }
 
 func privateDir(path string) error {
@@ -98,10 +98,7 @@ func secureFile(path string, flags int) (*os.File, error) {
 }
 
 func disabledByEnv(setting string) bool {
-	value, set := os.LookupEnv("VASSAGO_" + setting)
-	if !set {
-		value = os.Getenv("OPTICDECK_" + setting)
-	}
+	value := os.Getenv("VASSAGO_" + setting)
 	return strings.EqualFold(value, "off") || value == "0"
 }
 
@@ -324,7 +321,7 @@ func guardian(target string) error {
 }
 
 func cleanRuntime(path string) error {
-	if path == "" || filepath.Dir(path) != filepath.Clean(os.TempDir()) || !strings.HasPrefix(filepath.Base(path), "semadesk-session-") {
+	if path == "" || filepath.Dir(path) != filepath.Clean(os.TempDir()) || !strings.HasPrefix(filepath.Base(path), "vassago-session-") {
 		return errors.New("invalid guardian runtime directory")
 	}
 	if err := privateDirExisting(path); err != nil {

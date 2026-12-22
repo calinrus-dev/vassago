@@ -15,22 +15,23 @@ These measurements compare [`569cbc9`](https://github.com/calinrus-dev/vassago/c
 - **ControlGeometry** matches one control to its parent window and clips the visible rectangle against two other windows. **KeyBinding** parses a single accelerator. Both start after the accessibility data has arrived.
 - **FullTimeline** inserts one timestamped action after the 500-entry buffer fills. The circular buffer overwrites one slot. Reading a report still copies entries into sequence order. This test has no connected viewers and excludes JSON encoding and network delivery.
 
-Run from the checkout root with `xvfb-run` and `xauth` installed for the last command. Only point `SEMADESK_TEST_DISPLAY` at a disposable display.
+Run from the checkout root with `xvfb-run` and `xauth` installed for the last command. Only point `VASSAGO_TEST_DISPLAY` at a disposable display.
 
 ```sh
 go test ./internal/semantic -run '^$' -bench '^Benchmark(ControlGeometry|KeyBinding)$' -benchmem -cpu=1 -count=5 -benchtime=300ms
 go test ./internal/server -run '^$' -bench '^BenchmarkFullTimeline$' -benchmem -cpu=1 -count=5 -benchtime=300ms
-xvfb-run -a sh -c 'SEMADESK_TEST_DISPLAY="$DISPLAY" go test ./internal/desktop -run "^$" -bench "^BenchmarkWindowScan$" -benchmem -cpu=1 -count=5 -benchtime=500ms'
+xvfb-run -a sh -c 'VASSAGO_TEST_DISPLAY="$DISPLAY" go test ./internal/desktop -run "^$" -bench "^BenchmarkWindowScan$" -benchmem -cpu=1 -count=5 -benchtime=500ms'
 ```
 
-To run the same benchmark functions against the earlier code, unpack the baseline into a temporary directory. The old Go module used the name `semadesk`. Run the three commands above again from that directory. The `-run '^$'` option skips the regression tests added alongside the benchmarks.
+To run the same benchmark functions against the earlier code, unpack the baseline into a temporary directory. The baseline has a different module path, so the loop rewrites the imports. Run the three commands above again from that directory. The `-run '^$'` option skips the regression tests added alongside the benchmarks.
 
 ```sh
 baseline=$(mktemp -d)
 git archive 569cbc9 | tar -x -C "$baseline"
+module=$(sed -n 's/^module //p' "$baseline/go.mod")
 for file in internal/semantic/projection_test.go internal/server/history_bench_test.go internal/desktop/integration_test.go
 do
-  sed 's|github.com/calinrus-dev/vassago/internal/|github.com/calinrus-dev/semadesk/internal/|g' "$file" > "$baseline/$file"
+  sed "s|github.com/calinrus-dev/vassago/internal/|$module/internal/|g" "$file" > "$baseline/$file"
 done
 cd "$baseline"
 ```
@@ -121,41 +122,11 @@ After five warmups each toolkit ran 30 rounds. GTK exposed seven nodes, Qt six a
 | Electron 43 | Compact tree JSON | 377 | 377 | 7.75 | 9.85 |
 | Electron 43 | noVNC canvas PNG | 24,788 | 24,788 | 114.06 | 127.72 |
 
-Here the full tree includes recent activity while the compact command requests a snapshot without history. Both use a separate CLI process per sample. The compact response is smaller in every fixture. The Qt compact command took longer at the median than the full tree. The timings depend on process startup and local load. The historical data below uses a different binary and software environment, so comparing the two tables cannot isolate a speed change.
-
-### Recorded run
-
-OpticDeck 0.3.0 on CachyOS x86-64, Intel Core i7-12700H, on 2026-11-15.
-TigerVNC 1.16.2, AT-SPI2 2.62.1, GTK 3.24.52, Qt 6.12.0, Electron
-43.8.9, Chromium 157.0.8103.78, Node.js 24.22.3, and Playwright 1.65.1.
-The executable SHA-256 was
-`ae3147556ff28e595352c6ceae6ef11df0caca505572024351f308391db3deb1`.
-
-| Toolkit | Acquisition | Median bytes | p95 bytes | Median ms | p95 ms |
-| --- | --- | ---: | ---: | ---: | ---: |
-| GTK 3 | Full tree JSON | 1,971 | 1,971 | 9.04 | 12.21 |
-| GTK 3 | Compact tree JSON | 398 | 398 | 8.64 | 10.34 |
-| GTK 3 | noVNC canvas PNG | 26,666 | 26,666 | 102.87 | 120.77 |
-| Qt 6 | Full tree JSON | 1,682 | 1,682 | 7.47 | 9.65 |
-| Qt 6 | Compact tree JSON | 398 | 398 | 8.07 | 11.80 |
-| Qt 6 | noVNC canvas PNG | 20,444 | 20,444 | 103.29 | 114.63 |
-| Electron | Full tree JSON | 4,971 | 4,971 | 8.36 | 15.40 |
-| Electron | Compact tree JSON | 377 | 377 | 8.12 | 13.72 |
-| Electron | noVNC canvas PNG | 26,068 | 26,068 | 102.16 | 122.68 |
-
-| Toolkit | Nodes in full tree | Controls in compact tree | PNG / compact bytes | PNG / compact median time |
-| --- | ---: | ---: | ---: | ---: |
-| GTK 3 | 7 | 3 | 67.0× | 11.9× |
-| Qt 6 | 6 | 3 | 51.4× | 12.8× |
-| Electron | 19 | 3 | 69.1× | 12.6× |
-
-All three apps exposed the three expected controls and returned the expected
-Unicode value, checkbox state, and button result. None used visual fallback
-for this workload.
+Here the full tree includes recent activity while the compact command requests a snapshot without history. Both use a separate CLI process per sample. The compact response is smaller in every fixture. The Qt compact command took longer at the median than the full tree. The timings depend on process startup and local load.
 
 ## What the results cover
 
-The recorded runs each describe small comparable interfaces on one machine. A
+The recorded run describes small comparable interfaces on one machine. A
 small PNG may still require visual interpretation, while a JSON tree does
 not describe the pixels. Payload bytes do not establish model input tokens or
 cost. Real screens, viewport sizes, and accessibility trees can change the

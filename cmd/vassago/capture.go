@@ -41,11 +41,11 @@ func readCapture(ctx context.Context, st state, in captureInput) ([]byte, captur
 	if res.Header.Get("Content-Type") != "image/jpeg" || len(b) < 4 || b[0] != 0xff || b[1] != 0xd8 || b[len(b)-2] != 0xff || b[len(b)-1] != 0xd9 {
 		return nil, meta, errors.New("expected a complete JPEG capture")
 	}
-	meta.Grid = res.Header.Get("X-OpticDeck-Grid")
-	meta.Tile = res.Header.Get("X-OpticDeck-Tile")
-	meta.Region = res.Header.Get("X-OpticDeck-Region")
-	meta.Frames = res.Header.Get("X-OpticDeck-Frames")
-	meta.ExpectFrame = res.Header.Get("X-OpticDeck-Frame-Guard")
+	meta.Grid = res.Header.Get("X-Vassago-Grid")
+	meta.Tile = res.Header.Get("X-Vassago-Tile")
+	meta.Region = res.Header.Get("X-Vassago-Region")
+	meta.Frames = res.Header.Get("X-Vassago-Frames")
+	meta.ExpectFrame = res.Header.Get("X-Vassago-Frame-Guard")
 	return b, meta, nil
 }
 

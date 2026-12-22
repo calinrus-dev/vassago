@@ -18,10 +18,10 @@ import (
 // Exercise the actual stdio client boundary. In particular a successful tool
 // call is not enough to prove a change in the application.
 func TestMCPDesktopWorkflow(t *testing.T) {
-	if os.Getenv("SEMADESK_E2E") != "1" {
+	if os.Getenv("VASSAGO_E2E") != "1" {
 		t.Skip("run with make smoke")
 	}
-	bin := os.Getenv("SEMADESK_BIN")
+	bin := os.Getenv("VASSAGO_BIN")
 	if bin == "" {
 		bin = "../bin/vassago"
 	}

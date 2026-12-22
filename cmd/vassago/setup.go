@@ -147,7 +147,7 @@ func loadSkillContent(explicit, exe string) ([]byte, error) {
 }
 
 // Preserve existing server definitions, including options such as env,
-// state directory and enabled status. Both command aliases remain installed.
+// state directory and enabled status.
 func readServers(path, key string) (map[string]any, map[string]any, bool, error) {
 	data := map[string]any{}
 	b, err := os.ReadFile(path)
@@ -171,9 +171,8 @@ func readServers(path, key string) (map[string]any, map[string]any, bool, error)
 		servers = map[string]any{}
 		data[key] = servers
 	}
-	_, current := servers["vassago"]
-	_, legacy := servers["opticdeck"]
-	return data, servers, current || legacy, nil
+	_, configured := servers["vassago"]
+	return data, servers, configured, nil
 }
 
 func processSetupClient(home, name, exe string, skill []byte, listOnly, dryRun, explicit bool) (setupClientStatus, error) {
@@ -285,7 +284,7 @@ func configureCodexTOML(name, cfgPath string, detected bool, skillPath string, s
 	for line := range strings.SplitSeq(content, "\n") {
 		header, _, _ := strings.Cut(line, "#")
 		switch strings.TrimSpace(header) {
-		case "[mcp_servers.vassago]", "[mcp_servers.opticdeck]", `[mcp_servers."vassago"]`, `[mcp_servers."opticdeck"]`:
+		case "[mcp_servers.vassago]", `[mcp_servers."vassago"]`:
 			st.Configured = true
 		}
 	}

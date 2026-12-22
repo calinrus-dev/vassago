@@ -34,7 +34,7 @@ func TestCoordinateActionRejectsChangedFrameWithStableTree(t *testing.T) {
 	desktop := &changingFrame{}
 	s.desktop = desktop
 	res := request(t, ts, "POST", "/api/capture?token=test-secret", `{"frames":1,"x":10,"y":10,"width":30,"height":30}`, "", "")
-	guard := res.Header.Get("X-OpticDeck-Frame-Guard")
+	guard := res.Header.Get("X-Vassago-Frame-Guard")
 	if res.StatusCode != http.StatusOK || guard == "" {
 		t.Fatalf("capture returned %d without a guard", res.StatusCode)
 	}

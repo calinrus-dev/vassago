@@ -349,7 +349,7 @@ async function checkContactSheet(browser, origin) {
     browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium',
       headless: true,
-      args: (process.env.VASSAGO_TEST_NO_SANDBOX || process.env.SEMADESK_TEST_NO_SANDBOX) === '1' ? ['--no-sandbox', '--disable-dev-shm-usage'] : [],
+      args: process.env.VASSAGO_TEST_NO_SANDBOX === '1' ? ['--no-sandbox', '--disable-dev-shm-usage'] : [],
     });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = [];

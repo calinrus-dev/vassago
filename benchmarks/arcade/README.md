@@ -12,8 +12,8 @@ node benchmarks/arcade/run.cjs
 
 Use a sandbox-capable Chromium installation. Set `CHROMIUM_EXECUTABLE` if it is
 outside `/usr/bin/chromium`. The harness starts a loopback server and an isolated
-OpticDeck session. It locates the start button by role and name, then uses
-OpticDeck's CLI for every input and every state check. It stops the session and
+Vassago session. It locates the start button by role and name, then uses
+Vassago's CLI for every input and every state check. It stops the session and
 server after the run.
 
 The test holds Right for 315 ms to light relay A, checks that a normal step
@@ -24,7 +24,7 @@ Chromium 157.0.8103.78 displayed 3.5 seconds at completion.
 
 ```sh
 npm ci
-OPTICDECK_ARCADE_FRAMES=/tmp/relay-run-frames node benchmarks/arcade/run.cjs
+VASSAGO_ARCADE_FRAMES=/tmp/relay-run-frames node benchmarks/arcade/run.cjs
 ```
 
 The optional capture directory stores four PNG frames from the live noVNC

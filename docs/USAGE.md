@@ -1,6 +1,6 @@
 # Operating a Vassago desktop
 
-[First session](../README.md#first-session) · [Watch an agent](#watch-an-agent) · [Connect a client](#connect-a-client) · [MCP tools](#mcp-tools) · [Action guards](#check-the-target-before-sending-input) · [Troubleshooting](#troubleshooting)
+[First session](../README.md#first-session) · [Watch an agent](#watch-an-agent) · [Connect a client](#connect-a-client) · [Use it from a phone](#use-it-from-a-phone) · [MCP tools](#mcp-tools) · [Action guards](#check-the-target-before-sending-input) · [Troubleshooting](#troubleshooting)
 
 These examples use the Linux build from `main`. After `make build`, substitute `./bin/vassago` for `vassago` or run `make install` and add `~/.local/bin` to your `PATH`.
 
@@ -73,7 +73,7 @@ vassago windows --state-dir "$state"
 vassago stop --state-dir "$state"
 ```
 
-Use a different private directory for each concurrent session. Pass `--state-dir` after the subcommand every time, including to `mcp`. Omit it everywhere for the default session. The default retains the historical `semadesk` directory under a private `XDG_RUNTIME_DIR`, with a per-user fallback under the temporary directory. `start` and `url` can print credentials. Keep that output and the state file private. The daemon log and lock file may remain after shutdown.
+Use a different private directory for each concurrent session. Pass `--state-dir` after the subcommand every time, including to `mcp`. Omit it everywhere for the default session. The default is a `vassago` directory under a private `XDG_RUNTIME_DIR`, with a per-user fallback under the temporary directory. `start` and `url` can print credentials. Keep that output and the state file private. The daemon log and lock file may remain after shutdown.
 
 Apps get a temporary home and XDG directories. Pass absolute paths to read an authorized file or save work beyond shutdown. The launcher clears host PulseAudio and PipeWire settings and selects SDL dummy audio. Apps retain your Linux user permissions and may use their own audio paths. See [trust boundaries](../SECURITY.md).
 
@@ -103,10 +103,41 @@ For manual setup, use the absolute path to the executable as the command and `mc
 ### Upgrade an existing setup
 
 1. Save work and export any reports you need. Stop your old session when ready. An already running daemon keeps its original code and bundled viewer until restarted.
-2. Run `make install` from the new checkout. `vassago`, `opticdeck` and `semadesk` point to the same build. Check `command -v opticdeck` and `vassago version` if an earlier installation appears first on `PATH`.
-3. Preview `vassago setup --client codex --dry-run` or the equivalent for your client. Fresh registrations use `vassago`. Setup preserves existing `opticdeck` or `vassago` server definitions, including their command paths. Update a stale custom command in the client itself. Keep a single registration per intended session.
-4. Scripts that previously read a viewer URL from `status` should use `vassago url` only when a credential is needed. The current `status` reports `running` and omits the viewer URL.
-5. Restart the MCP server through the client. Check its tools for `session_start`, `wait` and `report`. The [OpticDeck v0.3.0 archive](https://github.com/calinrus-dev/vassago/releases/tag/v0.3.0) retains the original filenames and five-tool interface.
+2. Run `make install` from the new checkout. Check `command -v vassago` and `vassago version` if an earlier installation appears first on `PATH`.
+3. Preview `vassago setup --client codex --dry-run` or the equivalent for your client. Setup preserves an existing `vassago` server definition, including its command path. Update a stale custom command in the client itself. Keep a single registration per intended session.
+4. Restart the MCP server through the client.
+
+### Use it from a phone
+
+Claude Code [Remote Control](https://code.claude.com/docs/en/remote-control) runs the session on your computer and shows it in the Claude mobile app. The MCP server stays on local stdio and Vassago opens no public port. A regular claude.ai chat cannot reach a stdio server.
+
+Register the client, run `claude` once in the working directory to accept its trust prompt, then start `claude remote-control` there. In the mobile app, open the session from the **Code** tab.
+
+To keep it available while you are logged in, save this as `~/.config/systemd/user/claude-remote-control.service`. Set `WorkingDirectory` to the trusted directory and adjust the path to `claude`.
+
+```ini
+[Unit]
+Description=Claude Remote Control
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+WorkingDirectory=%h/projects
+ExecStart=%h/.local/bin/claude remote-control --permission-mode default
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=graphical-session.target
+```
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now claude-remote-control
+journalctl --user -u claude-remote-control -n 20
+```
+
+Look for `Connected` in the log. Anyone signed in to your Claude account can then start sessions in that directory with your Linux permissions, so keep a permission mode that asks before acting. Restarting the service also stops a virtual desktop started from it. Save work first. `systemctl --user disable --now claude-remote-control` ends the access.
 
 ## MCP tools
 
@@ -194,7 +225,7 @@ vassago agent-status --phase done --label 'Export verified'
 
 Progress phases are `idle`, `working`, `waiting`, `done` and `error`. Keep labels public, single-line and at most 120 characters. The last three phases can trigger cues. `notify` accepts `info`, `attention`, `paused`, `waiting`, `done` or `error`. Keep titles within 120 characters and bodies within 240.
 
-- Start with `--no-sound` or `--no-notify` to disable the corresponding host cue. The environment alternatives are `VASSAGO_SOUND=off` and `VASSAGO_NOTIFY=off`. Each setting falls back to its `OPTICDECK_` counterpart when unset. The viewer also has a **Sound cues** toggle.
+- Start with `--no-sound` or `--no-notify` to disable the corresponding host cue. The environment alternatives are `VASSAGO_SOUND=off` and `VASSAGO_NOTIFY=off`. The viewer also has a **Sound cues** toggle.
 - The daemon checks whether the host reports inhibited notifications. It suppresses popups and normally sound while inhibited. Fullscreen detection depends on the desktop. `--sound-in-fullscreen` allows host audio in that state. Explicit `notify --sound` can force an audio cue.
 - Delivery depends on the host notification service and sound player. Inspect `popup_sent` and `suppressed` for a notification request. A recorded request alone cannot confirm a person saw it.
 
@@ -218,7 +249,7 @@ On KDE Wayland, `--monitor-scale 0` uses automatic detection. If the pointer mis
 
 ### RustDesk inside a virtual session
 
-Install [RustDesk](https://rustdesk.com/docs/en/client/) on `PATH` or put its executable AppImage at `${XDG_DATA_HOME:-$HOME/.local/share}/vassago/RustDesk.AppImage`. The previous `opticdeck` subdirectory also works. Run `vassago rustdesk` and `vassago open` to use its outgoing client in a virtual desktop. Select the destination manually and follow RustDesk's approval flow. See the [limits of the recorded test](VALIDATION.md#opticdeck-030).
+Install [RustDesk](https://rustdesk.com/docs/en/client/) on `PATH` or put its executable AppImage at `${XDG_DATA_HOME:-$HOME/.local/share}/vassago/RustDesk.AppImage`. Run `vassago rustdesk` and `vassago open` to use its outgoing client in a virtual desktop. Select the destination manually and follow RustDesk's approval flow. Connecting to a remote device from a virtual session is untested.
 
 ## Troubleshooting
 
@@ -228,4 +259,3 @@ Install [RustDesk](https://rustdesk.com/docs/en/client/) on `PATH` or put its ex
 | Native controls are missing | Try the correct toolkit preset, wait for the window and compare `tree --fresh` to the live screen. Use capture for opaque UI. |
 | A click was rejected | Inspect **Failures**, then check the pause state, target and latest revision. Reacquire the target before retrying. |
 | A session fails to start | Check `daemon.log` privately in the selected directory. Verify Xvnc or Xtigervnc, Openbox, D-Bus and AT-SPI2 are installed and the directory is private. |
-| The client lists only five tools | Check the configured binary, upgrade from the historical release and restart the MCP client. |

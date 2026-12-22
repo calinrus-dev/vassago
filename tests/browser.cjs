@@ -7,9 +7,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 function sessionURL() {
-  const session = process.env.VASSAGO_URL || process.env.SEMADESK_URL;
+  const session = process.env.VASSAGO_URL;
   if (session) return session;
-  const state = JSON.parse(fs.readFileSync(process.env.VASSAGO_STATE || process.env.SEMADESK_STATE || '/tmp/semadesk-integration-state/state.json', 'utf8'));
+  const state = JSON.parse(fs.readFileSync(process.env.VASSAGO_STATE || '/tmp/vassago-integration-state/state.json', 'utf8'));
   const url = new URL(state.url);
   if (state.token) url.searchParams.set('token', state.token);
   return url.href;
@@ -31,7 +31,7 @@ async function eventually(check, label, timeout = 12000) {
     headless: true,
     args: [
       '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-      ...((process.env.VASSAGO_TEST_NO_SANDBOX || process.env.SEMADESK_TEST_NO_SANDBOX) === '1' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+      ...(process.env.VASSAGO_TEST_NO_SANDBOX === '1' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     ],
   });
   try {
@@ -97,8 +97,8 @@ async function eventually(check, label, timeout = 12000) {
       frames: 2, interval_ms: 100, x: 10, y: 10, width: 200, height: 120,
     } });
     assert.equal(capture.status(), 200);
-    assert.equal(capture.headers()['x-opticdeck-grid'], '2x1');
-    assert.equal(capture.headers()['x-opticdeck-region'], '(10,10) 200x120');
+    assert.equal(capture.headers()['x-vassago-grid'], '2x1');
+    assert.equal(capture.headers()['x-vassago-region'], '(10,10) 200x120');
     assert.equal((await capture.body()).readUInt16BE(), 0xffd8);
     await activity.getByRole('button', { name: /Locate recorded area for Screen capture/ }).click();
     assert.deepEqual(await page.locator('#recorded-area').evaluate(el =>
@@ -136,7 +136,7 @@ async function eventually(check, label, timeout = 12000) {
     await checkbox.click();
     await eventually(async () => ((await tree()).nodes.find(node => node.id === checkboxNode.id)?.states || []).includes('checked') === checkedBefore, 'checkbox restoration');
     assert.deepEqual(pageErrors, [], 'browser modules must run without uncaught errors');
-    const screenshot = process.env.VASSAGO_SCREENSHOT || process.env.SEMADESK_SCREENSHOT;
+    const screenshot = process.env.VASSAGO_SCREENSHOT;
     if (screenshot) {
       await page.locator('#hitboxes').check();
       await page.screenshot({ path: screenshot, fullPage: true });

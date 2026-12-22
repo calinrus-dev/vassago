@@ -8,7 +8,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { promisify } = require('node:util');
 
 const exec = promisify(execFile);
-const vassago = (process.env.VASSAGO || process.env.OPTICDECK) || path.resolve(__dirname, '../../bin/vassago');
+const vassago = process.env.VASSAGO || path.resolve(__dirname, '../../bin/vassago');
 const chromium = process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium';
 
 async function serveFixture() {
@@ -52,7 +52,7 @@ async function main() {
   const text = expected => waitFor(nodes, current => current.find(node => node.name === expected || node.value === expected), expected);
   const tap = key => cli('act', '--action', 'press_key', '--key', key);
   const trace = [];
-  const frames = (process.env.VASSAGO_ARCADE_FRAMES || process.env.OPTICDECK_ARCADE_FRAMES);
+  const frames = process.env.VASSAGO_ARCADE_FRAMES;
   let browser;
   let canvas;
   let started = false;
