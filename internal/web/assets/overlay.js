@@ -27,7 +27,7 @@ const urlToken = pageURL.searchParams.get('token');
 let token = '';
 let client;
 try {
-  // Keep existing session keys so tabs that already hid the token can reload.
+  // Keep the token so the tab can reload after it leaves the address bar.
   if (urlToken !== null) sessionStorage.setItem('vassago.token', urlToken);
   token = urlToken ?? sessionStorage.getItem('vassago.token') ?? '';
   client = sessionStorage.getItem('vassago.client');
