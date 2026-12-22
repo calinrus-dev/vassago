@@ -57,7 +57,7 @@ func Start(ctx context.Context, cfg Config, log io.Writer) (_ *Session, err erro
 		log = io.Discard
 	}
 	s := &Session{log: log, done: make(chan error, 1), closed: make(chan struct{})}
-	s.dir, err = os.MkdirTemp("", "semadesk-session-")
+	s.dir, err = os.MkdirTemp("", "vassago-session-")
 	if err != nil {
 		return nil, err
 	}
@@ -383,7 +383,7 @@ func isolatedEnv(base []string, dir, display, bus, auth string) []string {
 		"XDG_CACHE_HOME="+filepath.Join(dir, "cache"),
 		"XDG_STATE_HOME="+filepath.Join(dir, "state"),
 		"XDG_SESSION_TYPE=x11", "XDG_CURRENT_DESKTOP=Openbox",
-		"XDG_SESSION_DESKTOP=openbox", "DESKTOP_SESSION=semadesk",
+		"XDG_SESSION_DESKTOP=openbox", "DESKTOP_SESSION=vassago",
 		// AT-SPI's dbus-broker activation requires a systemd user manager.
 		// The private session bus has none, so use dbus-daemon for both buses.
 		"ATSPI_DBUS_IMPLEMENTATION=dbus-daemon",
@@ -452,7 +452,7 @@ func reserveDisplay() (string, *os.File, error) {
 	for n := 100; n < 1000; n++ {
 		display := strconv.Itoa(n)
 		// O_NOFOLLOW prevents following a symlink planted by another local user.
-		fd, err := syscall.Open(filepath.Join(os.TempDir(), "semadesk-display-"+display+".lock"), syscall.O_CREAT|syscall.O_RDWR|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0600)
+		fd, err := syscall.Open(filepath.Join(os.TempDir(), "vassago-display-"+display+".lock"), syscall.O_CREAT|syscall.O_RDWR|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0600)
 		if err != nil {
 			continue
 		}

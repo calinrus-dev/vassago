@@ -1,19 +1,17 @@
 ---
 name: vassago
-description: Run, inspect and test Linux GUI applications in a Vassago virtual desktop using native accessibility controls, guarded input, image captures and a live activity report. Also applies to installations registered as OpticDeck.
+description: Run, inspect and test Linux GUI applications in a Vassago virtual desktop using native accessibility controls, guarded input, image captures and a live activity report.
 ---
 
 # Operate a Vassago session
 
-Use the local MCP tools when available. The Linux CLI is `vassago`. Current builds also install `opticdeck` and `semadesk` aliases.
+Use the local MCP tools when available. The Linux CLI is `vassago`.
 
 ## Start in the background
 
 1. Call `status` first. Remember whether a desktop was already running. If `control.paused` is true, stop acting and wait for the person to return control. A controller disconnect leaves the session paused.
 2. If `running` is false, call `session_start`. For CLI-only work create a private directory with `state=$(mktemp -d)`, use `vassago start --state-dir "$state" >/dev/null` and pass that same directory to every command. Keep session URLs, state files, tokens and leases out of replies, captures and shared logs.
 3. Keep the desktop off-screen. Only run `vassago open` when the user asks to watch or needs a manual step. `host-view` shares the actual desktop and requires separate authorization. Apps in the virtual desktop still have the Linux user's permissions. Use absolute paths for authorized input files and persistent output.
-
-The OpticDeck v0.3.0 MCP server exposes only `status`, `observe`, `act`, `update_progress` and `capture`. It needs an existing session. Check the available tool list before relying on newer operations.
 
 ## Work from observations
 

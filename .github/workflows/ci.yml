@@ -39,7 +39,7 @@ jobs:
       - name: Race detector
         run: make race
       - name: Native X11 and session lifecycle
-        run: xvfb-run -a sh -c 'SEMADESK_TEST_DISPLAY="$DISPLAY" SEMADESK_SESSION_INTEGRATION=1 go test -race -count=1 ./internal/desktop ./internal/session'
+        run: xvfb-run -a sh -c 'VASSAGO_TEST_DISPLAY="$DISPLAY" VASSAGO_SESSION_INTEGRATION=1 go test -race -count=1 ./internal/desktop ./internal/session'
       - name: Static analysis
         run: make vet
       - name: Browser overlay tests
@@ -49,13 +49,11 @@ jobs:
           CHROMIUM_EXECUTABLE="$(node -p 'require("playwright").chromium.executablePath()')" make frontend-test
       - name: Build and session integration
         run: make smoke
-      - name: Test installation and command aliases
+      - name: Test installation
         run: |
           prefix=$(mktemp -d)
           make install PREFIX="$prefix"
-          for name in vassago opticdeck semadesk; do
-            test "$("$prefix/bin/$name" version)" = "$(./bin/vassago version)"
-          done
+          test "$("$prefix/bin/vassago" version)" = "$(./bin/vassago version)"
           HOME="$prefix/test-home" "$prefix/bin/vassago" setup --client codex
           cmp SKILL.md "$prefix/test-home/.codex/skills/vassago/SKILL.md"
       - name: Live browser and GTK session

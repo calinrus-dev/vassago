@@ -10,11 +10,11 @@ const { promisify } = require('node:util');
 const { chromium } = require('playwright');
 
 const exec = promisify(execFile);
-const vassago = (process.env.VASSAGO || process.env.OPTICDECK) || path.resolve(__dirname, '../bin/vassago');
+const vassago = process.env.VASSAGO || path.resolve(__dirname, '../bin/vassago');
 const electron = process.env.ELECTRON || 'electron';
-const rounds = Number((process.env.VASSAGO_BENCH_SAMPLES || process.env.OPTICDECK_BENCH_SAMPLES) || '30');
+const rounds = Number(process.env.VASSAGO_BENCH_SAMPLES || '30');
 const warmups = 5;
-const includeSamples = (process.env.VASSAGO_BENCH_RAW || process.env.OPTICDECK_BENCH_RAW) === '1';
+const includeSamples = process.env.VASSAGO_BENCH_RAW === '1';
 const width = 1280;
 const height = 800;
 

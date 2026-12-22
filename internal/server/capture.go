@@ -141,12 +141,12 @@ func (s *Server) captureHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Content-Type", "image/jpeg")
-	w.Header().Set("X-OpticDeck-Frames", strings.Join(marks, ","))
-	w.Header().Set("X-OpticDeck-Grid", fmt.Sprintf("%dx%d", columns, rows))
-	w.Header().Set("X-OpticDeck-Tile", fmt.Sprintf("%dx%d", tileW, tileH))
-	w.Header().Set("X-OpticDeck-Region", fmt.Sprintf("(%d,%d) %dx%d", area.Min.X, area.Min.Y, area.Dx(), area.Dy()))
+	w.Header().Set("X-Vassago-Frames", strings.Join(marks, ","))
+	w.Header().Set("X-Vassago-Grid", fmt.Sprintf("%dx%d", columns, rows))
+	w.Header().Set("X-Vassago-Tile", fmt.Sprintf("%dx%d", tileW, tileH))
+	w.Header().Set("X-Vassago-Region", fmt.Sprintf("(%d,%d) %dx%d", area.Min.X, area.Min.Y, area.Dx(), area.Dy()))
 	if input.Frames == 1 {
-		w.Header().Set("X-OpticDeck-Frame-Guard", frameGuard(area, sheet.Pix))
+		w.Header().Set("X-Vassago-Frame-Guard", frameGuard(area, sheet.Pix))
 	}
 	s.mu.Lock()
 	s.lastActivity = time.Now().UTC()

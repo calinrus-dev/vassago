@@ -26,12 +26,12 @@ type instance struct {
 
 func startInstance(t *testing.T) *instance {
 	t.Helper()
-	if os.Getenv("SEMADESK_E2E") != "1" {
-		t.Skip("set SEMADESK_E2E=1 with Xvnc, openbox and GTK3 installed")
+	if os.Getenv("VASSAGO_E2E") != "1" {
+		t.Skip("set VASSAGO_E2E=1 with Xvnc, openbox and GTK3 installed")
 	}
-	bin := os.Getenv("SEMADESK_BIN")
+	bin := os.Getenv("VASSAGO_BIN")
 	if bin == "" {
-		bin = "../bin/semadesk"
+		bin = "../bin/vassago"
 	}
 	bin, err := filepath.Abs(bin)
 	if err != nil {

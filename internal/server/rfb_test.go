@@ -86,7 +86,7 @@ func TestRFBStripsExtendedClipboardNegotiation(t *testing.T) {
 // The proxy must enforce viewOnly even when a client ignores noVNC's setting,
 // and knowledge of the broadcast owner ID must not grant manual input.
 func TestRFBProxyEnforcesPrivateManualLease(t *testing.T) {
-	dir, err := os.MkdirTemp("", "semadesk-rfb-test-")
+	dir, err := os.MkdirTemp("", "vassago-rfb-test-")
 	if err != nil {
 		t.Fatal(err)
 	}

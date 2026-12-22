@@ -58,7 +58,7 @@ func TestGuardianCleanupRejectsUnrelatedDirectories(t *testing.T) {
 	if _, err := os.Stat(base); err != nil {
 		t.Fatal("unrelated directory removed")
 	}
-	path, err := os.MkdirTemp("", "semadesk-session-test-")
+	path, err := os.MkdirTemp("", "vassago-session-test-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,20 +74,11 @@ func TestGuardianCleanupRejectsUnrelatedDirectories(t *testing.T) {
 	}
 }
 
-func TestCueEnvironmentKeepsLegacyFallback(t *testing.T) {
-	t.Setenv("OPTICDECK_SOUND", "off")
-	t.Setenv("OPTICDECK_NOTIFY", "0")
+func TestCueEnvironment(t *testing.T) {
 	t.Setenv("VASSAGO_SOUND", "on")
 	t.Setenv("VASSAGO_NOTIFY", "OFF")
 	opts, err := options(nil)
 	if err != nil || opts.noSound || !opts.noNotify {
-		t.Fatal("new variables should take precedence", err)
-	}
-	if err = os.Unsetenv("VASSAGO_SOUND"); err != nil {
-		t.Fatal(err)
-	}
-	opts, err = options(nil)
-	if err != nil || !opts.noSound {
-		t.Fatal("lost legacy cue preferences", err)
+		t.Fatalf("unexpected cue preferences: %+v %v", opts, err)
 	}
 }

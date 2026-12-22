@@ -70,10 +70,10 @@ func TestSetupConfiguresAllJSONAndTOMLClientsSafely(t *testing.T) {
 	}
 }
 
-func TestSetupPreservesClientOptionsAndLegacyAlias(t *testing.T) {
+func TestSetupPreservesClientOptions(t *testing.T) {
 	for _, tc := range []struct{ name, relative, body string }{
-		{"codex", ".codex/config.toml", "[mcp_servers.opticdeck] # local\ncommand = \"opticdeck\"\nargs = [\"mcp\"]\n"},
-		{"claude", ".claude.json", `{"mcpServers":{"opticdeck":{"command":"opticdeck","args":["mcp","--state-dir","custom"]}}}`},
+		{"codex", ".codex/config.toml", "[mcp_servers.vassago] # local\ncommand = \"vassago\"\nargs = [\"mcp\"]\n"},
+		{"claude", ".claude.json", `{"mcpServers":{"vassago":{"command":"vassago","args":["mcp","--state-dir","custom"]}}}`},
 		{"opencode", ".config/opencode/opencode.json", `{"mcp":{"vassago":{"command":["vassago","mcp"],"enabled":false}}}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

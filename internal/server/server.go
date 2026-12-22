@@ -219,9 +219,9 @@ func (s *Server) handler() http.Handler {
 	return s.authenticate(mux)
 }
 func (s *Server) authenticate(next http.Handler) http.Handler {
-	cookieName := "semadesk_session"
+	cookieName := "vassago_session"
 	if s.hostView {
-		cookieName = "opticdeck_host_session"
+		cookieName = "vassago_host_session"
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -785,7 +785,7 @@ func (s *Server) stopHTTP(w http.ResponseWriter, r *http.Request) {
 func (s *Server) clipboardHTTP(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("client")
 	if id == "" {
-		id = r.Header.Get("X-SemaDesk-Client")
+		id = r.Header.Get("X-Vassago-Client")
 	}
 	if r.Method != http.MethodPost && r.Method != http.MethodGet {
 		writeError(w, 405, "unsupported method")

@@ -50,11 +50,11 @@ func TestIsolatedEnvDoesNotReuseHostDisplayOrBus(t *testing.T) {
 	}
 }
 
-// Run with SEMADESK_SESSION_INTEGRATION=1 when the Linux runtime dependencies
+// Run with VASSAGO_SESSION_INTEGRATION=1 when the Linux runtime dependencies
 // are installed. It verifies real startup, critical-process failure and reaping.
 func TestSessionProcessLifetime(t *testing.T) {
-	if os.Getenv("SEMADESK_SESSION_INTEGRATION") != "1" {
-		t.Skip("set SEMADESK_SESSION_INTEGRATION=1 to start a real virtual desktop")
+	if os.Getenv("VASSAGO_SESSION_INTEGRATION") != "1" {
+		t.Skip("set VASSAGO_SESSION_INTEGRATION=1 to start a real virtual desktop")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()

@@ -486,7 +486,7 @@ func upsertRuleContent(content, desktopID string) string {
 		"Description=Vassago · Background viewer (no focus stealing)",
 		"fsplevel=4",
 		"fsplevelrule=2",
-		`title=^(Vassago|OpticDeck)(\b| ·| Host View)`,
+		`title=^Vassago(\b| ·| Host View)`,
 		"titlematch=3",
 		"types=1",
 	}

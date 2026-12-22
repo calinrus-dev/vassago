@@ -28,12 +28,12 @@ let token = '';
 let client;
 try {
   // Keep existing session keys so tabs that already hid the token can reload.
-  if (urlToken !== null) sessionStorage.setItem('semadesk.token', urlToken);
-  token = urlToken ?? sessionStorage.getItem('semadesk.token') ?? '';
-  client = sessionStorage.getItem('semadesk.client');
+  if (urlToken !== null) sessionStorage.setItem('vassago.token', urlToken);
+  token = urlToken ?? sessionStorage.getItem('vassago.token') ?? '';
+  client = sessionStorage.getItem('vassago.client');
   if (!client) {
     client = crypto.randomUUID();
-    sessionStorage.setItem('semadesk.client', client);
+    sessionStorage.setItem('vassago.client', client);
   }
   if (urlToken !== null) {
     pageURL.searchParams.delete('token');

@@ -63,7 +63,7 @@ func Open(display string) (*Desktop, error) {
 		"_NET_ACTIVE_WINDOW", "_NET_CLOSE_WINDOW", "_NET_WM_STATE",
 		"_NET_WM_STATE_MAXIMIZED_VERT", "_NET_WM_STATE_MAXIMIZED_HORZ",
 		"_NET_MOVERESIZE_WINDOW", "WM_CHANGE_STATE", "WM_NAME",
-		"UTF8_STRING", "CLIPBOARD", "TARGETS", "TEXT", "STRING", "INCR", "SEMADESK_CLIPBOARD",
+		"UTF8_STRING", "CLIPBOARD", "TARGETS", "TEXT", "STRING", "INCR", "VASSAGO_CLIPBOARD",
 	} {
 		a, e := xproto.InternAtom(c, false, uint16(len(name)), name).Reply()
 		if e != nil {
@@ -627,7 +627,7 @@ func (d *Desktop) Clipboard() (string, error) {
 	d.clipMu.Unlock()
 	defer func() { d.clipMu.Lock(); delete(d.pending, w); d.clipMu.Unlock() }()
 	for _, target := range []xproto.Atom{d.atoms["UTF8_STRING"], d.atoms["STRING"]} {
-		if err = xproto.ConvertSelectionChecked(d.conn, w, d.atoms["CLIPBOARD"], target, d.atoms["SEMADESK_CLIPBOARD"], xproto.TimeCurrentTime).Check(); err != nil {
+		if err = xproto.ConvertSelectionChecked(d.conn, w, d.atoms["CLIPBOARD"], target, d.atoms["VASSAGO_CLIPBOARD"], xproto.TimeCurrentTime).Check(); err != nil {
 			return "", err
 		}
 		var e xproto.SelectionNotifyEvent

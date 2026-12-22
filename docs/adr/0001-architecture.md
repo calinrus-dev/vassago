@@ -40,7 +40,7 @@ The CLI and MCP server use the daemon's authenticated loopback HTTP service. The
 | `GET /api/windows`, `POST /api/window` | List virtual windows or submit a window operation. |
 | `POST /api/wait` | Check all requested conditions until satisfied or timed out. Inspect `satisfied` in the response. |
 | `POST /api/launch`, `POST /api/act` | Launch an argument vector or dispatch one input action. |
-| `POST /api/capture` | JPEG with region, grid, tile and sample times in the compatible `X-OpticDeck-*` headers. A single frame also carries a frame guard. |
+| `POST /api/capture` | JPEG with region, grid, tile and sample times in `X-Vassago-*` headers. A single frame also carries a frame guard. |
 | `POST /api/control`, `POST /api/agent-status` | Change pause state or publish a progress update. |
 | `GET /api/report` | JSON by default. Choose `format=markdown` or `limit=1` through `500`. |
 | `GET` or `POST /api/preferences`, `POST /api/notify` | Read or change cue preferences, or request a notification. |

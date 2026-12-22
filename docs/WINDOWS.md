@@ -5,8 +5,6 @@ Windows companion uses Microsoft UI Automation as a local command line tool. It
 can inspect an app's exposed accessibility controls and invoke one selected
 control. It works independently of the browser viewer.
 
-The [v0.3.0 release](https://github.com/calinrus-dev/vassago/releases/tag/v0.3.0) retains the original `opticdeck-win.ps1` name. The examples below use the current source checkout.
-
 Use Windows PowerShell 5.1 (`powershell.exe`) in a signed-in Windows desktop
 session. Open the target app under the same Windows account. The companion
 operates on the process's visible main window. Apps with several processes may
